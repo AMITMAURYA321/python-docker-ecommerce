@@ -95,6 +95,7 @@ I created a `Jenkinsfile` to automate the build and deployment process.
 The pipeline performs these steps:
 
 
+```mermaid
 flowchart TD
     A["GitHub Push"] --> B["Jenkins Webhook"]
     B --> C["Checkout Code"]
@@ -103,6 +104,7 @@ flowchart TD
     E --> F["Push to Docker Hub"]
     F --> G["Deploy with Docker Compose"]
     G --> H["Health Check"]
+```
 
 I configured a GitHub webhook so that pushing changes to the repository could trigger the Jenkins pipeline automatically. I used ngrok during testing to make my local Jenkins server reachable through a temporary public URL.
 
@@ -150,22 +152,60 @@ I avoided removing database volumes because they can contain important persisten
 | DELETE | `/products/<id>` | Delete a product                      |
 
 ## Project Structure
+
+```text
 python-docker-ecommerce/
 ├── backend/
 │   ├── app.py
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── .dockerignore
+├── db/
+│   └── init.sql
 ├── nginx/
 │   ├── Dockerfile
 │   └── nginx.conf
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
+├── render.yaml
 ├── Jenkinsfile
+├── .env.example
 ├── .gitignore
 └── .env
+```
 
 The `.env` file contains local configuration and is not committed to GitHub.
+
+## Quick Start (Local Docker Compose)
+
+```bash
+cp .env.example .env
+# Edit .env with your passwords
+docker compose up --build -d
+curl http://localhost:8082/health
+```
+
+For production-style deployment with `docker-compose.prod.yml`, create the external volume once first:
+
+```bash
+docker volume create ecommerce-mysql-data
+docker compose --env-file .env -f docker-compose.prod.yml up -d
+```
+
+## Deploy on Render (Free Tier)
+
+Render hosts the backend Docker container; pair it with a free MySQL-compatible database (for example, TiDB Cloud Starter or Raff):
+
+1. Push this repository to GitHub.
+2. In Render, create a new **Blueprint** (uses `render.yaml`) or a **Web Service** (`Docker`, Root Directory: `backend`, Health Check Path: `/health`).
+3. Set the database environment variables:
+   - `MYSQL_HOST`
+   - `MYSQL_PORT` (e.g. `4000` for TiDB Cloud Starter, `3306` for standard MySQL)
+   - `MYSQL_USER`
+   - `MYSQL_PASSWORD`
+   - `MYSQL_DATABASE`
+   - `MYSQL_SSL=true` (recommended for managed cloud databases)
+4. Deploy — Gunicorn binds automatically to Render's `PORT` and the `products` table is created automatically on first request.
 
 ## What I Learned
 

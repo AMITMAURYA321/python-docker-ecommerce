@@ -1,13 +1,13 @@
 services:
 
   backend:
-    image: amit8192/python-docker-ecommerce:1.0
+    image: amit8192/python-docker-ecommerce:${IMAGE_TAG:-1.0}
     container_name: ecommerce-api-prod
     restart: unless-stopped
 
     security_opt:
       - no-new-privileges:true
-    
+
     deploy:
       resources:
         limits:
@@ -16,12 +16,15 @@ services:
         reservations:
           cpus: "0.25"
           memory: 256M
-        
+
     environment:
-      MYSQL_HOST: mysql
+      PORT: "5000"
+      MYSQL_HOST: ${MYSQL_HOST:-mysql}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_SSL: ${MYSQL_SSL:-false}
 
     depends_on:
       mysql:
@@ -43,9 +46,10 @@ services:
 
     volumes:
       - ecommerce-mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "ecommerce", "-p${MYSQL_PASSWORD}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 5
