@@ -45,6 +45,18 @@ pipeline {
             }
         }
 
+        stage('Trivy Scan') {
+            steps {
+                sh '''
+                    if command -v trivy >/dev/null 2>&1; then
+                        trivy image --severity HIGH,CRITICAL --exit-code 0 ${DOCKER_IMAGE}:${IMAGE_TAG}
+                    else
+                        echo "Trivy not installed on agent; skipping scan"
+                    fi
+                '''
+            }
+        }
+
         stage('Push to Docker Hub') {
             steps {
                 sh 'docker push ${DOCKER_IMAGE}:${IMAGE_TAG}'
@@ -63,17 +75,15 @@ pipeline {
                       -f docker-compose.prod.yml \
                       up -d backend
 
-                    sleep 10
-
-                    curl -f http://localhost:8082/health
+                    curl -f --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8082/health
                 '''
             }
         }
+    }
 
-        stage('Docker Logout') {
-            steps {
-                sh 'docker logout'
-            }
+    post {
+        always {
+            sh 'docker logout || true'
         }
     }
 }
