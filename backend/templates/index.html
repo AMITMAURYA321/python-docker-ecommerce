@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudShop · Python Docker E-Commerce</title>
+  <title>NovaKart · Cloud E-Commerce</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -57,7 +57,7 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
       color: #fff;
       box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
     }
@@ -131,13 +131,57 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
-    /* Tabs */
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
+    /* Auth Screen */
+    .auth-shell {
+      max-width: 430px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
+    .auth-header { text-align: center; margin-bottom: 20px; }
+    .auth-header .brand-icon { margin: 0 auto 12px; width: 52px; height: 52px; font-size: 20px; }
+    .auth-header h2 { font-size: 1.35rem; margin-bottom: 4px; }
+    .auth-header p { font-size: 0.84rem; color: var(--muted); }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+    }
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .auth-form { display: grid; gap: 14px; }
+    .demo-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: grid;
+      gap: 8px;
+    }
+
+    /* Tabs */
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .nav-tab {
       background: var(--surface);
       color: var(--muted);
@@ -145,20 +189,14 @@
       padding: 9px 16px;
       border-radius: 10px;
     }
-    .nav-tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .nav-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Stats */
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
-
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -168,7 +206,6 @@
     .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
 
-    /* Panel & Forms */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -176,7 +213,6 @@
       padding: 18px;
       margin-bottom: 22px;
     }
-
     .panel-title {
       font-size: 1rem;
       font-weight: 600;
@@ -202,14 +238,8 @@
       .add-form { grid-template-columns: 1fr; }
     }
 
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
 
-    /* Filters */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -221,12 +251,7 @@
     .search-wrap { flex: 1 1 240px; }
     .sort-wrap { flex: 0 0 190px; }
 
-    .cat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .cat-pill {
       padding: 5px 12px;
       font-size: 0.78rem;
@@ -241,7 +266,6 @@
       border-color: var(--primary);
     }
 
-    /* Product Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -261,14 +285,7 @@
     }
     .card:hover { border-color: var(--primary); transform: translateY(-2px); }
 
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .cat-tag {
       font-size: 0.72rem;
       color: #c7d2fe;
@@ -277,13 +294,7 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-
-    .stock-tag {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
+    .stock-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
     .stock-tag.in { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
     .stock-tag.low { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
     .stock-tag.out { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
@@ -291,15 +302,9 @@
     .product-name { font-size: 1.05rem; font-weight: 600; word-break: break-word; }
     .product-price { font-size: 1.3rem; font-weight: 700; color: #a5b4fc; margin-top: 6px; }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
+    .card-actions { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
     .card-actions button { flex: 1; }
 
-    /* Orders list */
     .order-list { display: grid; gap: 12px; }
     .order-card {
       background: var(--surface);
@@ -320,7 +325,6 @@
     }
     .order-items { display: grid; gap: 4px; font-size: 0.86rem; color: var(--muted); }
 
-    /* Empty state */
     .empty {
       text-align: center;
       padding: 42px 20px;
@@ -331,7 +335,6 @@
     }
     .empty p { margin-bottom: 14px; }
 
-    /* Cart Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -388,14 +391,8 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .drawer-foot {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      display: grid;
-      gap: 12px;
-    }
+    .drawer-foot { border-top: 1px solid var(--border); padding-top: 14px; display: grid; gap: 12px; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -446,97 +443,131 @@
 </head>
 <body>
   <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">CS</div>
-        <div>
-          <h1>CloudShop</h1>
-          <p>Python Flask · Docker · TiDB Cloud · Render</p>
-        </div>
+    <!-- Login / Register Screen -->
+    <section id="auth-screen" class="auth-shell">
+      <div class="auth-header">
+        <div class="brand-icon">NK</div>
+        <h2>NovaKart</h2>
+        <p>Sign in to manage products, shop, and place orders</p>
       </div>
 
-      <div class="topbar-actions">
-        <div class="status-pill">
-          <span class="dot" id="health-dot"></span>
-          <span id="health-text">Checking DB...</span>
-        </div>
-        <button class="btn-primary" id="cart-open-btn" type="button">Cart (<span id="cart-count">0</span>)</button>
-        <button class="btn-secondary" id="refresh-btn" type="button">Refresh</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" type="button">Sign In</button>
+        <button class="auth-tab" id="tab-register" type="button">Create Account</button>
       </div>
-    </header>
 
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-view="shop" type="button">Storefront</button>
-      <button class="nav-tab" data-view="admin" type="button">Manage Inventory</button>
-      <button class="nav-tab" data-view="orders" type="button">Orders (<span id="orders-count">0</span>)</button>
-    </nav>
-
-    <section class="stats">
-      <div class="stat-card">
-        <div class="stat-label">Products</div>
-        <div class="stat-value" id="stat-count">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Stock Units</div>
-        <div class="stat-value" id="stat-units">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Catalog Value</div>
-        <div class="stat-value" id="stat-total">₹0.00</div>
-      </div>
-    </section>
-
-    <!-- Admin Add Panel -->
-    <section class="panel hidden" id="admin-panel">
-      <div class="panel-title">
-        <span>Add New Product</span>
-        <button class="btn-secondary" id="seed-btn" type="button">+ Load Sample Products</button>
-      </div>
-      <form class="add-form" id="add-form">
+      <form class="auth-form" id="auth-form">
         <div class="field">
-          <label for="add-name">Product Name</label>
-          <input id="add-name" type="text" placeholder="e.g. Mechanical Keyboard" maxlength="255" required />
+          <label for="auth-username">User ID / Username</label>
+          <input id="auth-username" type="text" placeholder="Enter username" minlength="3" required />
         </div>
         <div class="field">
-          <label for="add-category">Category</label>
-          <input id="add-category" type="text" placeholder="Electronics" value="Electronics" maxlength="100" required />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" placeholder="Enter password" minlength="4" required />
         </div>
-        <div class="field">
-          <label for="add-price">Price (INR)</label>
-          <input id="add-price" type="number" step="0.01" min="0" placeholder="2499.00" required />
-        </div>
-        <div class="field">
-          <label for="add-stock">Stock</label>
-          <input id="add-stock" type="number" min="0" value="10" required />
-        </div>
-        <button class="btn-primary" id="add-submit" type="submit">Add Product</button>
+        <button class="btn-primary" id="auth-submit" type="submit">Sign In</button>
       </form>
-    </section>
 
-    <!-- Products View (Shop + Admin) -->
-    <section id="products-section">
-      <div class="toolbar">
-        <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Search products..." />
-        </div>
-        <div class="sort-wrap">
-          <select id="sort-select">
-            <option value="newest">Newest First</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="name-asc">Name: A to Z</option>
-          </select>
-        </div>
+      <div class="demo-box">
+        <div>Demo Login: <code>admin</code> / <code>admin123</code></div>
+        <button class="btn-secondary" id="demo-fill-btn" type="button">Fill Demo Credentials &amp; Sign In</button>
       </div>
-
-      <div class="cat-pills" id="cat-pills"></div>
-      <div id="products-container"></div>
     </section>
 
-    <!-- Orders View -->
-    <section id="orders-section" class="hidden">
-      <div id="orders-container"></div>
-    </section>
+    <!-- Main App (shown after login) -->
+    <div id="app-shell" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">NK</div>
+          <div>
+            <h1>NovaKart</h1>
+            <p>Smart Cloud E-Commerce · Flask · Docker · TiDB</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="status-pill">
+            <span class="dot" id="health-dot"></span>
+            <span id="health-text">Checking DB...</span>
+          </div>
+          <div class="status-pill">
+            <span id="user-badge">@user</span>
+          </div>
+          <button class="btn-primary" id="cart-open-btn" type="button">Cart (<span id="cart-count">0</span>)</button>
+          <button class="btn-secondary" id="logout-btn" type="button">Logout</button>
+        </div>
+      </header>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="shop" type="button">Storefront</button>
+        <button class="nav-tab" data-view="admin" type="button">Manage Inventory</button>
+        <button class="nav-tab" data-view="orders" type="button">Orders (<span id="orders-count">0</span>)</button>
+      </nav>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Products</div>
+          <div class="stat-value" id="stat-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Stock Units</div>
+          <div class="stat-value" id="stat-units">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Catalog Value</div>
+          <div class="stat-value" id="stat-total">₹0.00</div>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="admin-panel">
+        <div class="panel-title">
+          <span>Add New Product</span>
+          <button class="btn-secondary" id="seed-btn" type="button">+ Load Sample Products</button>
+        </div>
+        <form class="add-form" id="add-form">
+          <div class="field">
+            <label for="add-name">Product Name</label>
+            <input id="add-name" type="text" placeholder="e.g. Mechanical Keyboard" maxlength="255" required />
+          </div>
+          <div class="field">
+            <label for="add-category">Category</label>
+            <input id="add-category" type="text" placeholder="Electronics" value="Electronics" maxlength="100" required />
+          </div>
+          <div class="field">
+            <label for="add-price">Price (INR)</label>
+            <input id="add-price" type="number" step="0.01" min="0" placeholder="2499.00" required />
+          </div>
+          <div class="field">
+            <label for="add-stock">Stock</label>
+            <input id="add-stock" type="number" min="0" value="10" required />
+          </div>
+          <button class="btn-primary" id="add-submit" type="submit">Add Product</button>
+        </form>
+      </section>
+
+      <section id="products-section">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="search-input" type="search" placeholder="Search products..." />
+          </div>
+          <div class="sort-wrap">
+            <select id="sort-select">
+              <option value="newest">Newest First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cat-pills" id="cat-pills"></div>
+        <div id="products-container"></div>
+      </section>
+
+      <section id="orders-section" class="hidden">
+        <div id="orders-container"></div>
+      </section>
+    </div>
   </div>
 
   <!-- Cart Drawer -->
@@ -596,6 +627,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    let authMode = "login";
+    let currentUser = null;
     let allProducts = [];
     let allOrders = [];
     let cart = [];
@@ -619,6 +652,84 @@
       const div = document.createElement("div");
       div.textContent = String(str ?? "");
       return div.innerHTML;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("auth-submit").textContent = mode === "login" ? "Sign In" : "Create Account";
+    }
+
+    document.getElementById("tab-login").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("tab-register").addEventListener("click", () => setAuthMode("register"));
+
+    async function submitAuth(username, password) {
+      const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
+      const btn = document.getElementById("auth-submit");
+      btn.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Authentication failed");
+        currentUser = { username: data.username, role: data.role };
+        enterApp();
+        showToast(`Welcome, ${data.username}!`);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("auth-username").value.trim();
+      const p = document.getElementById("auth-password").value;
+      submitAuth(u, p);
+    });
+
+    document.getElementById("demo-fill-btn").addEventListener("click", () => {
+      setAuthMode("login");
+      document.getElementById("auth-username").value = "admin";
+      document.getElementById("auth-password").value = "admin123";
+      submitAuth("admin", "admin123");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await fetch("/auth/logout", { method: "POST" });
+      currentUser = null;
+      cart = [];
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+      showToast("Logged out");
+    });
+
+    function enterApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      document.getElementById("user-badge").textContent = `@${currentUser.username}`;
+      document.getElementById("customer-name").value = currentUser.username;
+      renderCart();
+      checkHealth();
+      fetchProducts();
+      fetchOrders();
+    }
+
+    async function checkSession() {
+      try {
+        const res = await fetch("/auth/me");
+        if (res.ok) {
+          currentUser = await res.json();
+          enterApp();
+        }
+      } catch {
+        // Stay on login screen
+      }
     }
 
     async function checkHealth() {
@@ -702,7 +813,7 @@
       if (!list.length) {
         container.innerHTML = `
           <div class="empty">
-            <p>${allProducts.length ? "No products match your filter." : "No products in your store yet."}</p>
+            <p>${allProducts.length ? "No products match your filter." : "No products in NovaKart yet."}</p>
             ${!allProducts.length ? '<button class="btn-primary" onclick="loadSamples()" type="button">Add 4 Sample Products</button>' : ""}
           </div>
         `;
@@ -752,6 +863,7 @@
     async function fetchOrders() {
       try {
         const res = await fetch("/orders");
+        if (res.status === 401) return;
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to load orders");
         allOrders = data;
@@ -859,7 +971,6 @@
         cart = [];
         renderCart();
         document.getElementById("cart-drawer").classList.remove("open");
-        e.target.reset();
         showToast(`Order #${data.id} placed (${formatINR(data.total_amount)})!`);
         await Promise.all([fetchProducts(), fetchOrders()]);
       } catch (err) {
@@ -975,11 +1086,6 @@
     }
 
     document.getElementById("seed-btn").addEventListener("click", loadSamples);
-    document.getElementById("refresh-btn").addEventListener("click", () => {
-      checkHealth();
-      fetchProducts();
-      fetchOrders();
-    });
     document.getElementById("cart-open-btn").addEventListener("click", () => {
       document.getElementById("cart-drawer").classList.add("open");
     });
@@ -989,10 +1095,7 @@
     document.getElementById("search-input").addEventListener("input", renderProducts);
     document.getElementById("sort-select").addEventListener("change", renderProducts);
 
-    renderCart();
-    checkHealth();
-    fetchProducts();
-    fetchOrders();
+    checkSession();
   </script>
 </body>
 </html>

@@ -1,19 +1,42 @@
 from decimal import Decimal, InvalidOperation
+from functools import wraps
+import hashlib
 import json
 import os
 import threading
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session
 import mysql.connector
 from mysql.connector import Error as MySQLError
+from werkzeug.security import check_password_hash, generate_password_hash
 
 load_dotenv()
 
 app = Flask(__name__)
+app.secret_key = (
+    os.getenv("SECRET_KEY")
+    or hashlib.sha256(
+        (os.getenv("MYSQL_PASSWORD") or "novakart-local-dev-secret").encode("utf-8")
+    ).hexdigest()
+)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
 
 _init_lock = threading.Lock()
 _schema_initialized = False
+
+USERS_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
+"""
 
 PRODUCTS_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS products (
@@ -95,6 +118,14 @@ def ensure_schema(connection):
             return
         cursor = connection.cursor()
         try:
+            cursor.execute(USERS_TABLE_SQL)
+            cursor.execute("SELECT COUNT(*) FROM users")
+            if cursor.fetchone()[0] == 0:
+                cursor.execute(
+                    "INSERT INTO users (username, password_hash, role) VALUES (%s, %s, %s)",
+                    ("admin", generate_password_hash("admin123"), "admin"),
+                )
+
             cursor.execute(PRODUCTS_TABLE_SQL)
             cursor.execute("SHOW COLUMNS FROM products")
             existing_cols = {row[0] for row in cursor.fetchall()}
@@ -111,6 +142,16 @@ def ensure_schema(connection):
             _schema_initialized = True
         finally:
             cursor.close()
+
+
+def login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get("user_id"):
+            return jsonify({"error": "Authentication required. Please log in."}), 401
+        return fn(*args, **kwargs)
+
+    return wrapper
 
 
 def validate_product_payload(data):
@@ -163,9 +204,130 @@ def home():
     best = request.accept_mimetypes.best_match(["application/json", "text/html"])
     if best == "application/json" and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]:
         return jsonify({
-            "message": "Python E-Commerce API is running"
+            "message": "NovaKart E-Commerce API is running"
         })
     return render_template("index.html")
+
+
+@app.route("/auth/me")
+def auth_me():
+    if not session.get("user_id"):
+        return jsonify({"authenticated": False}), 401
+    return jsonify({
+        "authenticated": True,
+        "id": session["user_id"],
+        "username": session["username"],
+        "role": session.get("role", "user"),
+    }), 200
+
+
+@app.route("/auth/register", methods=["POST"])
+def auth_register():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON object"}), 400
+
+    username = data.get("username")
+    password = data.get("password")
+    if not isinstance(username, str) or len(username.strip()) < 3:
+        return jsonify({"error": "Username must be at least 3 characters"}), 400
+    username = username.strip()[:100]
+
+    if not isinstance(password, str) or len(password) < 4:
+        return jsonify({"error": "Password must be at least 4 characters"}), 400
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        ensure_schema(connection)
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT id FROM users WHERE username = %s", (username,))
+        if cursor.fetchone():
+            return jsonify({"error": "Username already exists"}), 409
+
+        cursor.execute(
+            "INSERT INTO users (username, password_hash, role) VALUES (%s, %s, %s)",
+            (username, generate_password_hash(password), "user"),
+        )
+        user_id = cursor.lastrowid
+        connection.commit()
+
+        session["user_id"] = user_id
+        session["username"] = username
+        session["role"] = "user"
+
+        return jsonify({
+            "message": "Account created successfully",
+            "username": username,
+            "role": "user",
+        }), 201
+    except MySQLError as err:
+        app.logger.exception("Registration failed")
+        return jsonify({
+            "error": "Database error during registration",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+
+@app.route("/auth/login", methods=["POST"])
+def auth_login():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON object"}), 400
+
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+    if not username or not password:
+        return jsonify({"error": "Username and password are required"}), 400
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        ensure_schema(connection)
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, username, password_hash, role FROM users WHERE username = %s",
+            (username,),
+        )
+        user = cursor.fetchone()
+        if not user or not check_password_hash(user["password_hash"], password):
+            return jsonify({"error": "Invalid username or password"}), 401
+
+        session["user_id"] = user["id"]
+        session["username"] = user["username"]
+        session["role"] = user["role"]
+
+        return jsonify({
+            "message": "Login successful",
+            "username": user["username"],
+            "role": user["role"],
+        }), 200
+    except MySQLError as err:
+        app.logger.exception("Login failed")
+        return jsonify({
+            "error": "Database error during login",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+
+@app.route("/auth/logout", methods=["POST"])
+def auth_logout():
+    session.clear()
+    return jsonify({"message": "Logged out successfully"}), 200
 
 
 @app.route("/db-test")
@@ -254,6 +416,7 @@ def products():
 
 
 @app.route("/products", methods=["POST"])
+@login_required
 def add_product():
     data = request.get_json(silent=True)
     name, price, category, stock, error = validate_product_payload(data)
@@ -290,6 +453,7 @@ def add_product():
 
 
 @app.route("/products/<int:product_id>", methods=["PUT"])
+@login_required
 def update_product(product_id):
     data = request.get_json(silent=True)
     name, price, category, stock, error = validate_product_payload(data)
@@ -331,6 +495,7 @@ def update_product(product_id):
 
 
 @app.route("/products/<int:product_id>", methods=["DELETE"])
+@login_required
 def delete_product(product_id):
     connection = None
     cursor = None
@@ -360,6 +525,7 @@ def delete_product(product_id):
 
 
 @app.route("/orders")
+@login_required
 def list_orders():
     connection = None
     cursor = None
@@ -391,12 +557,13 @@ def list_orders():
 
 
 @app.route("/orders", methods=["POST"])
+@login_required
 def create_order():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Request body must be valid JSON object"}), 400
 
-    customer_name = data.get("customer_name")
+    customer_name = data.get("customer_name") or session.get("username")
     items = data.get("items")
     if not isinstance(customer_name, str) or not customer_name.strip():
         return jsonify({"error": "'customer_name' must be a non-empty string"}), 400
