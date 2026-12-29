@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd -m appuser
 
 COPY app.py .
+COPY templates ./templates
 
 USER appuser
 
