@@ -31,28 +31,23 @@
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 16px 56px;
+      padding: 20px 16px 64px;
     }
 
-    /* Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding-bottom: 20px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-icon {
       width: 42px;
@@ -70,12 +65,7 @@
     .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
     .brand p { font-size: 0.82rem; color: var(--muted); }
 
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
     .status-pill {
       display: inline-flex;
@@ -89,16 +79,10 @@
       color: var(--muted);
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--warning);
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warning); }
     .dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
     .dot.err { background: var(--danger); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
 
-    /* Buttons & Inputs */
     button {
       cursor: pointer;
       border: none;
@@ -109,14 +93,10 @@
       transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 16px;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary { background: var(--primary); color: #fff; padding: 10px 16px; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .btn-secondary {
       background: var(--surface-2);
@@ -124,7 +104,7 @@
       border: 1px solid var(--border);
       padding: 8px 14px;
     }
-    .btn-secondary:hover { background: #1f2b54; }
+    .btn-secondary:hover:not(:disabled) { background: #1f2b54; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.14);
@@ -133,7 +113,7 @@
       padding: 7px 12px;
       font-size: 0.8rem;
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
 
     input, select {
       background: var(--bg);
@@ -151,10 +131,30 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .nav-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     /* Stats */
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
@@ -163,13 +163,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 15px 18px;
     }
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
 
-    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-
-    /* Add Product Panel */
+    /* Panel & Forms */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -191,11 +190,15 @@
 
     .add-form {
       display: grid;
-      grid-template-columns: 2fr 1fr auto;
+      grid-template-columns: 2fr 1.2fr 1fr 0.8fr auto;
       gap: 12px;
       align-items: end;
     }
-    @media (max-width: 680px) {
+    @media (max-width: 820px) {
+      .add-form { grid-template-columns: 1fr 1fr; }
+      .add-form button { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
       .add-form { grid-template-columns: 1fr; }
     }
 
@@ -206,20 +209,39 @@
       margin-bottom: 6px;
     }
 
-    /* Toolbar */
+    /* Filters */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-
     .search-wrap { flex: 1 1 240px; }
     .sort-wrap { flex: 0 0 190px; }
 
-    /* Grid */
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .cat-pill {
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .cat-pill.active {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border-color: var(--primary);
+    }
+
+    /* Product Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -237,41 +259,37 @@
       gap: 14px;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .card:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
-    }
+    .card:hover { border-color: var(--primary); transform: translateY(-2px); }
 
-    .card-top {
+    .card-meta {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .badge {
+    .cat-tag {
       font-size: 0.72rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
       padding: 2px 8px;
       border-radius: 999px;
-      flex-shrink: 0;
     }
 
-    .product-name {
-      font-size: 1.05rem;
-      font-weight: 600;
-      word-break: break-word;
+    .stock-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
+    .stock-tag.in { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .stock-tag.low { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
+    .stock-tag.out { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
 
-    .product-price {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-top: 6px;
-    }
+    .product-name { font-size: 1.05rem; font-weight: 600; word-break: break-word; }
+    .product-price { font-size: 1.3rem; font-weight: 700; color: #a5b4fc; margin-top: 6px; }
 
     .card-actions {
       display: flex;
@@ -280,6 +298,27 @@
       border-top: 1px solid var(--border);
     }
     .card-actions button { flex: 1; }
+
+    /* Orders list */
+    .order-list { display: grid; gap: 12px; }
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .order-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .order-items { display: grid; gap: 4px; font-size: 0.86rem; color: var(--muted); }
 
     /* Empty state */
     .empty {
@@ -292,6 +331,70 @@
     }
     .empty p { margin-bottom: 14px; }
 
+    /* Cart Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.72);
+      display: none;
+      justify-content: flex-end;
+      z-index: 55;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 0;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .cart-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .drawer-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -301,7 +404,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -312,13 +415,11 @@
       padding: 20px;
       width: 100%;
       max-width: 440px;
-      space-y: 14px;
     }
     .modal h2 { font-size: 1.1rem; margin-bottom: 14px; }
     .modal-fields { display: grid; gap: 12px; margin-bottom: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -334,26 +435,13 @@
       transform: translateY(10px);
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
+      z-index: 70;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.error { border-color: var(--danger); color: #fecaca; }
     .toast.success { border-color: var(--success); color: #a7f3d0; }
 
-    .api-list {
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: grid;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .api-list code {
-      color: #c7d2fe;
-      background: var(--bg);
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -362,37 +450,44 @@
       <div class="brand">
         <div class="brand-icon">CS</div>
         <div>
-          <h1>CloudShop Inventory</h1>
+          <h1>CloudShop</h1>
           <p>Python Flask · Docker · TiDB Cloud · Render</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="status-pill" id="health-pill">
+        <div class="status-pill">
           <span class="dot" id="health-dot"></span>
           <span id="health-text">Checking DB...</span>
         </div>
-        <button class="btn-secondary" id="api-info-btn" type="button">API Endpoints</button>
+        <button class="btn-primary" id="cart-open-btn" type="button">Cart (<span id="cart-count">0</span>)</button>
         <button class="btn-secondary" id="refresh-btn" type="button">Refresh</button>
       </div>
     </header>
 
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="shop" type="button">Storefront</button>
+      <button class="nav-tab" data-view="admin" type="button">Manage Inventory</button>
+      <button class="nav-tab" data-view="orders" type="button">Orders (<span id="orders-count">0</span>)</button>
+    </nav>
+
     <section class="stats">
       <div class="stat-card">
-        <div class="stat-label">Total Products</div>
+        <div class="stat-label">Products</div>
         <div class="stat-value" id="stat-count">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Stock Units</div>
+        <div class="stat-value" id="stat-units">0</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Catalog Value</div>
         <div class="stat-value" id="stat-total">₹0.00</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Average Price</div>
-        <div class="stat-value" id="stat-avg">₹0.00</div>
-      </div>
     </section>
 
-    <section class="panel">
+    <!-- Admin Add Panel -->
+    <section class="panel hidden" id="admin-panel">
       <div class="panel-title">
         <span>Add New Product</span>
         <button class="btn-secondary" id="seed-btn" type="button">+ Load Sample Products</button>
@@ -403,17 +498,26 @@
           <input id="add-name" type="text" placeholder="e.g. Mechanical Keyboard" maxlength="255" required />
         </div>
         <div class="field">
+          <label for="add-category">Category</label>
+          <input id="add-category" type="text" placeholder="Electronics" value="Electronics" maxlength="100" required />
+        </div>
+        <div class="field">
           <label for="add-price">Price (INR)</label>
           <input id="add-price" type="number" step="0.01" min="0" placeholder="2499.00" required />
+        </div>
+        <div class="field">
+          <label for="add-stock">Stock</label>
+          <input id="add-stock" type="number" min="0" value="10" required />
         </div>
         <button class="btn-primary" id="add-submit" type="submit">Add Product</button>
       </form>
     </section>
 
-    <section>
+    <!-- Products View (Shop + Admin) -->
+    <section id="products-section">
       <div class="toolbar">
         <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Search products by name..." />
+          <input id="search-input" type="search" placeholder="Search products..." />
         </div>
         <div class="sort-wrap">
           <select id="sort-select">
@@ -425,8 +529,36 @@
         </div>
       </div>
 
+      <div class="cat-pills" id="cat-pills"></div>
       <div id="products-container"></div>
     </section>
+
+    <!-- Orders View -->
+    <section id="orders-section" class="hidden">
+      <div id="orders-container"></div>
+    </section>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cart-drawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>Your Cart</h2>
+        <button class="btn-secondary" id="cart-close-btn" type="button">Close</button>
+      </div>
+      <div class="drawer-body" id="cart-items"></div>
+      <form class="drawer-foot" id="checkout-form">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;">
+          <span>Total</span>
+          <span id="cart-total">₹0.00</span>
+        </div>
+        <div class="field">
+          <label for="customer-name">Customer Name</label>
+          <input id="customer-name" type="text" placeholder="Amit Maurya" required />
+        </div>
+        <button class="btn-primary" id="checkout-btn" type="submit">Place Order</button>
+      </form>
+    </div>
   </div>
 
   <!-- Edit Modal -->
@@ -441,8 +573,16 @@
             <input id="edit-name" type="text" maxlength="255" required />
           </div>
           <div class="field">
+            <label for="edit-category">Category</label>
+            <input id="edit-category" type="text" maxlength="100" required />
+          </div>
+          <div class="field">
             <label for="edit-price">Price (INR)</label>
             <input id="edit-price" type="number" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="edit-stock">Stock</label>
+            <input id="edit-stock" type="number" min="0" required />
           </div>
         </div>
         <div class="modal-actions">
@@ -453,51 +593,31 @@
     </div>
   </div>
 
-  <!-- API Modal -->
-  <div class="modal-backdrop" id="api-modal">
-    <div class="modal">
-      <h2>REST API Endpoints</h2>
-      <div class="api-list">
-        <div><code>GET /health</code> — Live DB health check</div>
-        <div><code>GET /db-test</code> — Database version &amp; active schema</div>
-        <div><code>GET /products</code> — List all products</div>
-        <div><code>POST /products</code> — Create product (JSON: name, price)</div>
-        <div><code>PUT /products/&lt;id&gt;</code> — Update product</div>
-        <div><code>DELETE /products/&lt;id&gt;</code> — Delete product</div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="api-close" type="button">Close</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
     let allProducts = [];
+    let allOrders = [];
+    let cart = [];
+    let activeView = "shop";
+    let activeCategory = "All";
 
-    const container = document.getElementById("products-container");
-    const searchInput = document.getElementById("search-input");
-    const sortSelect = document.getElementById("sort-select");
     const toastEl = document.getElementById("toast");
 
     function showToast(msg, type = "success") {
       toastEl.textContent = msg;
       toastEl.className = `toast show ${type}`;
       clearTimeout(toastEl._timer);
-      toastEl._timer = setTimeout(() => {
-        toastEl.className = "toast";
-      }, 3000);
+      toastEl._timer = setTimeout(() => { toastEl.className = "toast"; }, 3000);
     }
 
     function formatINR(val) {
-      const num = Number(val) || 0;
-      return "₹" + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return "₹" + (Number(val) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function escapeHtml(str) {
+    function esc(str) {
       const div = document.createElement("div");
-      div.textContent = str;
+      div.textContent = String(str ?? "");
       return div.innerHTML;
     }
 
@@ -509,7 +629,7 @@
         const data = await res.json();
         if (res.ok && data.status === "healthy") {
           dot.className = "dot ok";
-          text.textContent = "DB Connected";
+          text.textContent = "TiDB Connected";
         } else {
           dot.className = "dot err";
           text.textContent = "DB Disconnected";
@@ -520,20 +640,57 @@
       }
     }
 
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      document.getElementById("admin-panel").classList.toggle("hidden", view !== "admin");
+      document.getElementById("products-section").classList.toggle("hidden", view === "orders");
+      document.getElementById("orders-section").classList.toggle("hidden", view !== "orders");
+      if (view === "orders") fetchOrders();
+      else renderProducts();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setView(btn.dataset.view));
+    });
+
     function updateStats(items) {
       const count = items.length;
-      const total = items.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-      const avg = count ? total / count : 0;
+      const units = items.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+      const total = items.reduce((s, p) => s + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
       document.getElementById("stat-count").textContent = count;
+      document.getElementById("stat-units").textContent = units;
       document.getElementById("stat-total").textContent = formatINR(total);
-      document.getElementById("stat-avg").textContent = formatINR(avg);
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(allProducts.map((p) => p.category || "General"))];
+      if (!cats.includes(activeCategory)) activeCategory = "All";
+      document.getElementById("cat-pills").innerHTML = cats.map((cat) => `
+        <button class="cat-pill ${cat === activeCategory ? "active" : ""}" type="button" onclick="selectCategory('${esc(cat)}')">
+          ${esc(cat)}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
     }
 
     function renderProducts() {
-      const q = searchInput.value.trim().toLowerCase();
-      const sort = sortSelect.value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const sort = document.getElementById("sort-select").value;
 
-      let list = allProducts.filter((p) => p.name.toLowerCase().includes(q));
+      let list = allProducts.filter((p) => {
+        const matchCat = activeCategory === "All" || (p.category || "General") === activeCategory;
+        const matchQ = p.name.toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
       list.sort((a, b) => {
         if (sort === "price-asc") return Number(a.price) - Number(b.price);
         if (sort === "price-desc") return Number(b.price) - Number(a.price);
@@ -541,31 +698,41 @@
         return Number(b.id) - Number(a.id);
       });
 
+      const container = document.getElementById("products-container");
       if (!list.length) {
         container.innerHTML = `
           <div class="empty">
-            <p>${allProducts.length ? "No products match your search." : "No products in your store yet."}</p>
-            ${!allProducts.length ? '<button class="btn-primary" onclick="loadSamples()" type="button">Add 3 Sample Products</button>' : ""}
+            <p>${allProducts.length ? "No products match your filter." : "No products in your store yet."}</p>
+            ${!allProducts.length ? '<button class="btn-primary" onclick="loadSamples()" type="button">Add 4 Sample Products</button>' : ""}
           </div>
         `;
         return;
       }
 
-      container.innerHTML = `<div class="grid">${list.map((p) => `
-        <article class="card">
-          <div>
-            <div class="card-top">
-              <div class="product-name">${escapeHtml(p.name)}</div>
-              <span class="badge">#${p.id}</span>
+      container.innerHTML = `<div class="grid">${list.map((p) => {
+        const stock = Number(p.stock) || 0;
+        const stockClass = stock === 0 ? "out" : stock <= 3 ? "low" : "in";
+        const stockLabel = stock === 0 ? "Out of stock" : `${stock} in stock`;
+        return `
+          <article class="card">
+            <div>
+              <div class="card-meta">
+                <span class="cat-tag">${esc(p.category || "General")}</span>
+                <span class="stock-tag ${stockClass}">${stockLabel}</span>
+              </div>
+              <div class="product-name">${esc(p.name)}</div>
+              <div class="product-price">${formatINR(p.price)}</div>
             </div>
-            <div class="product-price">${formatINR(p.price)}</div>
-          </div>
-          <div class="card-actions">
-            <button class="btn-secondary" type="button" onclick="openEdit(${p.id})">Edit</button>
-            <button class="btn-danger" type="button" onclick="deleteProduct(${p.id})">Delete</button>
-          </div>
-        </article>
-      `).join("")}</div>`;
+            <div class="card-actions">
+              ${activeView === "shop"
+                ? `<button class="btn-primary" type="button" ${stock === 0 ? "disabled" : ""} onclick="addToCart(${p.id})">${stock === 0 ? "Out of Stock" : "Add to Cart"}</button>`
+                : `<button class="btn-secondary" type="button" onclick="openEdit(${p.id})">Edit</button>
+                   <button class="btn-danger" type="button" onclick="deleteProduct(${p.id})">Delete</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("")}</div>`;
     }
 
     async function fetchProducts() {
@@ -575,28 +742,154 @@
         if (!res.ok) throw new Error(data.error || "Failed to load products");
         allProducts = data;
         updateStats(allProducts);
+        renderCategories();
         renderProducts();
       } catch (err) {
         showToast(err.message, "error");
       }
     }
 
+    async function fetchOrders() {
+      try {
+        const res = await fetch("/orders");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load orders");
+        allOrders = data;
+        document.getElementById("orders-count").textContent = allOrders.length;
+        renderOrders();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function renderOrders() {
+      const el = document.getElementById("orders-container");
+      if (!allOrders.length) {
+        el.innerHTML = `<div class="empty"><p>No orders placed yet. Add items to your cart from Storefront!</p></div>`;
+        return;
+      }
+      el.innerHTML = `<div class="order-list">${allOrders.map((o) => `
+        <article class="order-card">
+          <div class="order-head">
+            <div><strong>Order #${o.id}</strong> · ${esc(o.customer_name)}</div>
+            <div style="font-weight:700;color:#a5b4fc;">${formatINR(o.total_amount)}</div>
+          </div>
+          <div class="order-items">
+            ${(o.items || []).map((i) => `<div>${esc(i.name)} × ${i.quantity} — ${formatINR(i.line_total)}</div>`).join("")}
+          </div>
+        </article>
+      `).join("")}</div>`;
+    }
+
+    function addToCart(productId) {
+      const p = allProducts.find((item) => item.id === productId);
+      if (!p) return;
+      const existing = cart.find((c) => c.product_id === productId);
+      const currentQty = existing ? existing.quantity : 0;
+      if (currentQty + 1 > Number(p.stock)) {
+        showToast(`Only ${p.stock} available in stock`, "error");
+        return;
+      }
+      if (existing) existing.quantity += 1;
+      else cart.push({ product_id: p.id, name: p.name, price: Number(p.price), quantity: 1 });
+      renderCart();
+      showToast(`${p.name} added to cart`);
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find((c) => c.product_id === productId);
+      const p = allProducts.find((x) => x.id === productId);
+      if (!item) return;
+      const next = item.quantity + delta;
+      if (next <= 0) {
+        cart = cart.filter((c) => c.product_id !== productId);
+      } else if (p && next > Number(p.stock)) {
+        showToast(`Max stock (${p.stock}) reached`, "error");
+        return;
+      } else {
+        item.quantity = next;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((s, c) => s + c.quantity, 0);
+      const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
+      document.getElementById("cart-count").textContent = count;
+      document.getElementById("cart-total").textContent = formatINR(total);
+      document.getElementById("checkout-btn").disabled = cart.length === 0;
+
+      const listEl = document.getElementById("cart-items");
+      if (!cart.length) {
+        listEl.innerHTML = `<div class="empty"><p>Your cart is empty.</p></div>`;
+        return;
+      }
+      listEl.innerHTML = cart.map((c) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">${esc(c.name)}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${formatINR(c.price)} each</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="changeQty(${c.product_id}, -1)">-</button>
+            <span style="min-width:20px;text-align:center;">${c.quantity}</span>
+            <button class="qty-btn" type="button" onclick="changeQty(${c.product_id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+      const btn = document.getElementById("checkout-btn");
+      const customer_name = document.getElementById("customer-name").value.trim();
+      btn.disabled = true;
+      try {
+        const res = await fetch("/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_name,
+            items: cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Order failed");
+        cart = [];
+        renderCart();
+        document.getElementById("cart-drawer").classList.remove("open");
+        e.target.reset();
+        showToast(`Order #${data.id} placed (${formatINR(data.total_amount)})!`);
+        await Promise.all([fetchProducts(), fetchOrders()]);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = cart.length === 0;
+      }
+    });
+
     document.getElementById("add-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("add-submit");
-      const name = document.getElementById("add-name").value.trim();
-      const price = parseFloat(document.getElementById("add-price").value);
-
+      const payload = {
+        name: document.getElementById("add-name").value.trim(),
+        category: document.getElementById("add-category").value.trim(),
+        price: parseFloat(document.getElementById("add-price").value),
+        stock: parseInt(document.getElementById("add-stock").value, 10),
+      };
       btn.disabled = true;
       try {
         const res = await fetch("/products", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, price }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not add product");
         e.target.reset();
+        document.getElementById("add-category").value = "Electronics";
+        document.getElementById("add-stock").value = "10";
         showToast("Product added!");
         await fetchProducts();
       } catch (err) {
@@ -611,7 +904,9 @@
       if (!p) return;
       document.getElementById("edit-id").value = p.id;
       document.getElementById("edit-name").value = p.name;
+      document.getElementById("edit-category").value = p.category || "General";
       document.getElementById("edit-price").value = p.price;
+      document.getElementById("edit-stock").value = p.stock ?? 10;
       document.getElementById("edit-modal").classList.add("open");
     }
 
@@ -622,14 +917,17 @@
     document.getElementById("edit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("edit-id").value;
-      const name = document.getElementById("edit-name").value.trim();
-      const price = parseFloat(document.getElementById("edit-price").value);
-
+      const payload = {
+        name: document.getElementById("edit-name").value.trim(),
+        category: document.getElementById("edit-category").value.trim(),
+        price: parseFloat(document.getElementById("edit-price").value),
+        stock: parseInt(document.getElementById("edit-stock").value, 10),
+      };
       try {
         const res = await fetch(`/products/${id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, price }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not update product");
@@ -655,9 +953,10 @@
 
     async function loadSamples() {
       const samples = [
-        { name: "Mechanical Keyboard", price: 2499.0 },
-        { name: "Wireless Gaming Mouse", price: 1499.0 },
-        { name: "USB-C Multiport Hub", price: 1899.0 }
+        { name: "Mechanical Keyboard", category: "Peripherals", price: 2499.0, stock: 12 },
+        { name: "Wireless Gaming Mouse", category: "Peripherals", price: 1499.0, stock: 18 },
+        { name: "USB-C Multiport Hub", category: "Accessories", price: 1899.0, stock: 15 },
+        { name: "Noise Cancelling Headset", category: "Audio", price: 4299.0, stock: 8 }
       ];
       try {
         for (const item of samples) {
@@ -668,7 +967,7 @@
           });
           if (!res.ok) throw new Error("Failed to add sample products");
         }
-        showToast("3 sample products added!");
+        showToast("4 sample products added!");
         await fetchProducts();
       } catch (err) {
         showToast(err.message, "error");
@@ -679,19 +978,21 @@
     document.getElementById("refresh-btn").addEventListener("click", () => {
       checkHealth();
       fetchProducts();
+      fetchOrders();
     });
-    document.getElementById("api-info-btn").addEventListener("click", () => {
-      document.getElementById("api-modal").classList.add("open");
+    document.getElementById("cart-open-btn").addEventListener("click", () => {
+      document.getElementById("cart-drawer").classList.add("open");
     });
-    document.getElementById("api-close").addEventListener("click", () => {
-      document.getElementById("api-modal").classList.remove("open");
+    document.getElementById("cart-close-btn").addEventListener("click", () => {
+      document.getElementById("cart-drawer").classList.remove("open");
     });
+    document.getElementById("search-input").addEventListener("input", renderProducts);
+    document.getElementById("sort-select").addEventListener("change", renderProducts);
 
-    searchInput.addEventListener("input", renderProducts);
-    sortSelect.addEventListener("change", renderProducts);
-
+    renderCart();
     checkHealth();
     fetchProducts();
+    fetchOrders();
   </script>
 </body>
 </html>
