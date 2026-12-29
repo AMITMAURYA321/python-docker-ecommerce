@@ -29,15 +29,22 @@ def _parse_bool(value, default=False):
     return value.strip().lower() in {"1", "true", "yes", "on", "required"}
 
 
+def _get_database_name():
+    db_name = os.getenv("MYSQL_DATABASE") or os.getenv("MYSQLDATABASE")
+    return db_name.strip() if db_name and db_name.strip() else None
+
+
 def get_db_connection():
     config = {
         "host": os.getenv("MYSQL_HOST", "mysql"),
         "port": int(os.getenv("MYSQL_PORT", "3306")),
         "user": os.getenv("MYSQL_USER"),
         "password": os.getenv("MYSQL_PASSWORD"),
-        "database": os.getenv("MYSQL_DATABASE"),
         "connection_timeout": int(os.getenv("MYSQL_CONNECT_TIMEOUT", "10")),
     }
+    db_name = _get_database_name()
+    if db_name:
+        config["database"] = db_name
 
     if _parse_bool(os.getenv("MYSQL_SSL"), default=False):
         config["ssl_disabled"] = False
@@ -53,8 +60,20 @@ def get_db_connection():
     return mysql.connector.connect(**config)
 
 
+def _ensure_selected_database(connection):
+    if _get_database_name():
+        return
+    cursor = connection.cursor()
+    try:
+        cursor.execute("CREATE DATABASE IF NOT EXISTS `ecommerce`")
+        cursor.execute("USE `ecommerce`")
+    finally:
+        cursor.close()
+
+
 def ensure_schema(connection):
     global _schema_initialized
+    _ensure_selected_database(connection)
     if _schema_initialized:
         return
 
@@ -105,24 +124,34 @@ def home():
 @app.route("/db-test")
 def db_test():
     connection = None
+    cursor = None
     try:
         connection = get_db_connection()
         if connection.is_connected():
+            cursor = connection.cursor()
+            cursor.execute("SELECT DATABASE(), VERSION()")
+            db_name, db_version = cursor.fetchone()
             return jsonify({
                 "status": "success",
-                "message": "MySQL connection successful"
+                "message": "MySQL connection successful",
+                "database": db_name,
+                "version": db_version,
             })
         return jsonify({
             "status": "error",
             "message": "MySQL connection failed"
         }), 503
-    except MySQLError:
+    except MySQLError as err:
         app.logger.exception("Database test failed")
         return jsonify({
             "status": "error",
-            "message": "MySQL connection failed"
+            "message": "MySQL connection failed",
+            "code": err.errno,
+            "details": err.msg,
         }), 503
     finally:
+        if cursor:
+            cursor.close()
         if connection and connection.is_connected():
             connection.close()
 
@@ -163,9 +192,13 @@ def products():
         cursor.execute("SELECT id, name, price FROM products")
         rows = cursor.fetchall()
         return jsonify(rows), 200
-    except MySQLError:
+    except MySQLError as err:
         app.logger.exception("Failed to fetch products")
-        return jsonify({"error": "Database error while fetching products"}), 500
+        return jsonify({
+            "error": "Database error while fetching products",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
     finally:
         if cursor:
             cursor.close()
@@ -195,9 +228,13 @@ def add_product():
             "message": "Product added successfully",
             "id": cursor.lastrowid
         }), 201
-    except MySQLError:
+    except MySQLError as err:
         app.logger.exception("Failed to add product")
-        return jsonify({"error": "Database error while adding product"}), 500
+        return jsonify({
+            "error": "Database error while adding product",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
     finally:
         if cursor:
             cursor.close()
@@ -232,9 +269,13 @@ def update_product(product_id):
         return jsonify({
             "message": "Product updated successfully"
         }), 200
-    except MySQLError:
+    except MySQLError as err:
         app.logger.exception("Failed to update product %s", product_id)
-        return jsonify({"error": "Database error while updating product"}), 500
+        return jsonify({
+            "error": "Database error while updating product",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
     finally:
         if cursor:
             cursor.close()
@@ -257,9 +298,13 @@ def delete_product(product_id):
         return jsonify({
             "message": "Product deleted successfully"
         }), 200
-    except MySQLError:
+    except MySQLError as err:
         app.logger.exception("Failed to delete product %s", product_id)
-        return jsonify({"error": "Database error while deleting product"}), 500
+        return jsonify({
+            "error": "Database error while deleting product",
+            "code": err.errno,
+            "details": err.msg,
+        }), 500
     finally:
         if cursor:
             cursor.close()
