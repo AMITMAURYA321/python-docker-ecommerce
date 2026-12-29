@@ -3,7 +3,7 @@ import os
 import threading
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 import mysql.connector
 from mysql.connector import Error as MySQLError
 
@@ -116,9 +116,12 @@ def validate_product_payload(data):
 
 @app.route("/")
 def home():
-    return jsonify({
-        "message": "Python E-Commerce API is running"
-    })
+    best = request.accept_mimetypes.best_match(["application/json", "text/html"])
+    if best == "application/json" and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]:
+        return jsonify({
+            "message": "Python E-Commerce API is running"
+        })
+    return render_template("index.html")
 
 
 @app.route("/db-test")

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudShop · Python Docker E-Commerce</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121933;
+      --surface-2: #182142;
+      --border: #26325b;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1b254b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #22d3ee);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+
+    /* Buttons & Inputs */
+    button {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+    }
+    .btn-secondary:hover { background: #1f2b54; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+
+    /* Add Product Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .add-form { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap { flex: 1 1 240px; }
+    .sort-wrap { flex: 0 0 190px; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .product-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-top: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .card-actions button { flex: 1; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 42px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .empty p { margin-bottom: 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      space-y: 14px;
+    }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 14px; }
+    .modal-fields { display: grid; gap: 12px; margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: var(--danger); color: #fecaca; }
+    .toast.success { border-color: var(--success); color: #a7f3d0; }
+
+    .api-list {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .api-list code {
+      color: #c7d2fe;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">CS</div>
+        <div>
+          <h1>CloudShop Inventory</h1>
+          <p>Python Flask · Docker · TiDB Cloud · Render</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="health-pill">
+          <span class="dot" id="health-dot"></span>
+          <span id="health-text">Checking DB...</span>
+        </div>
+        <button class="btn-secondary" id="api-info-btn" type="button">API Endpoints</button>
+        <button class="btn-secondary" id="refresh-btn" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value" id="stat-count">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Catalog Value</div>
+        <div class="stat-value" id="stat-total">₹0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Price</div>
+        <div class="stat-value" id="stat-avg">₹0.00</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Add New Product</span>
+        <button class="btn-secondary" id="seed-btn" type="button">+ Load Sample Products</button>
+      </div>
+      <form class="add-form" id="add-form">
+        <div class="field">
+          <label for="add-name">Product Name</label>
+          <input id="add-name" type="text" placeholder="e.g. Mechanical Keyboard" maxlength="255" required />
+        </div>
+        <div class="field">
+          <label for="add-price">Price (INR)</label>
+          <input id="add-price" type="number" step="0.01" min="0" placeholder="2499.00" required />
+        </div>
+        <button class="btn-primary" id="add-submit" type="submit">Add Product</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Search products by name..." />
+        </div>
+        <div class="sort-wrap">
+          <select id="sort-select">
+            <option value="newest">Newest First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="products-container"></div>
+    </section>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <h2>Edit Product</h2>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="modal-fields">
+          <div class="field">
+            <label for="edit-name">Product Name</label>
+            <input id="edit-name" type="text" maxlength="255" required />
+          </div>
+          <div class="field">
+            <label for="edit-price">Price (INR)</label>
+            <input id="edit-price" type="number" step="0.01" min="0" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="edit-cancel" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API Modal -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal">
+      <h2>REST API Endpoints</h2>
+      <div class="api-list">
+        <div><code>GET /health</code> — Live DB health check</div>
+        <div><code>GET /db-test</code> — Database version &amp; active schema</div>
+        <div><code>GET /products</code> — List all products</div>
+        <div><code>POST /products</code> — Create product (JSON: name, price)</div>
+        <div><code>PUT /products/&lt;id&gt;</code> — Update product</div>
+        <div><code>DELETE /products/&lt;id&gt;</code> — Delete product</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="api-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allProducts = [];
+
+    const container = document.getElementById("products-container");
+    const searchInput = document.getElementById("search-input");
+    const sortSelect = document.getElementById("sort-select");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg, type = "success") {
+      toastEl.textContent = msg;
+      toastEl.className = `toast show ${type}`;
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.className = "toast";
+      }, 3000);
+    }
+
+    function formatINR(val) {
+      const num = Number(val) || 0;
+      return "₹" + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const text = document.getElementById("health-text");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (res.ok && data.status === "healthy") {
+          dot.className = "dot ok";
+          text.textContent = "DB Connected";
+        } else {
+          dot.className = "dot err";
+          text.textContent = "DB Disconnected";
+        }
+      } catch {
+        dot.className = "dot err";
+        text.textContent = "API Unreachable";
+      }
+    }
+
+    function updateStats(items) {
+      const count = items.length;
+      const total = items.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+      const avg = count ? total / count : 0;
+      document.getElementById("stat-count").textContent = count;
+      document.getElementById("stat-total").textContent = formatINR(total);
+      document.getElementById("stat-avg").textContent = formatINR(avg);
+    }
+
+    function renderProducts() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sort = sortSelect.value;
+
+      let list = allProducts.filter((p) => p.name.toLowerCase().includes(q));
+      list.sort((a, b) => {
+        if (sort === "price-asc") return Number(a.price) - Number(b.price);
+        if (sort === "price-desc") return Number(b.price) - Number(a.price);
+        if (sort === "name-asc") return a.name.localeCompare(b.name);
+        return Number(b.id) - Number(a.id);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty">
+            <p>${allProducts.length ? "No products match your search." : "No products in your store yet."}</p>
+            ${!allProducts.length ? '<button class="btn-primary" onclick="loadSamples()" type="button">Add 3 Sample Products</button>' : ""}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid">${list.map((p) => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <div class="product-name">${escapeHtml(p.name)}</div>
+              <span class="badge">#${p.id}</span>
+            </div>
+            <div class="product-price">${formatINR(p.price)}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-secondary" type="button" onclick="openEdit(${p.id})">Edit</button>
+            <button class="btn-danger" type="button" onclick="deleteProduct(${p.id})">Delete</button>
+          </div>
+        </article>
+      `).join("")}</div>`;
+    }
+
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/products");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load products");
+        allProducts = data;
+        updateStats(allProducts);
+        renderProducts();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.getElementById("add-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("add-submit");
+      const name = document.getElementById("add-name").value.trim();
+      const price = parseFloat(document.getElementById("add-price").value);
+
+      btn.disabled = true;
+      try {
+        const res = await fetch("/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, price }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not add product");
+        e.target.reset();
+        showToast("Product added!");
+        await fetchProducts();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openEdit(id) {
+      const p = allProducts.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById("edit-id").value = p.id;
+      document.getElementById("edit-name").value = p.name;
+      document.getElementById("edit-price").value = p.price;
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    document.getElementById("edit-cancel").addEventListener("click", () => {
+      document.getElementById("edit-modal").classList.remove("open");
+    });
+
+    document.getElementById("edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-id").value;
+      const name = document.getElementById("edit-name").value.trim();
+      const price = parseFloat(document.getElementById("edit-price").value);
+
+      try {
+        const res = await fetch(`/products/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, price }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not update product");
+        document.getElementById("edit-modal").classList.remove("open");
+        showToast("Product updated!");
+        await fetchProducts();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    async function deleteProduct(id) {
+      try {
+        const res = await fetch(`/products/${id}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not delete product");
+        showToast("Product deleted");
+        await fetchProducts();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function loadSamples() {
+      const samples = [
+        { name: "Mechanical Keyboard", price: 2499.0 },
+        { name: "Wireless Gaming Mouse", price: 1499.0 },
+        { name: "USB-C Multiport Hub", price: 1899.0 }
+      ];
+      try {
+        for (const item of samples) {
+          const res = await fetch("/products", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item),
+          });
+          if (!res.ok) throw new Error("Failed to add sample products");
+        }
+        showToast("3 sample products added!");
+        await fetchProducts();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.getElementById("seed-btn").addEventListener("click", loadSamples);
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      checkHealth();
+      fetchProducts();
+    });
+    document.getElementById("api-info-btn").addEventListener("click", () => {
+      document.getElementById("api-modal").classList.add("open");
+    });
+    document.getElementById("api-close").addEventListener("click", () => {
+      document.getElementById("api-modal").classList.remove("open");
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    sortSelect.addEventListener("change", renderProducts);
+
+    checkHealth();
+    fetchProducts();
+  </script>
+</body>
+</html>
